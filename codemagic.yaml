@@ -1,0 +1,27 @@
+workflows:
+  qifify-ios-unsigned:
+    name: QIFIFY MUSIC — iOS unsigned build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build app and WidgetKit extension (unsigned)
+        script: |
+          xcodebuild \
+            -project QififyMusic.xcodeproj \
+            -scheme QififyMusic \
+            -configuration Debug \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+    artifacts:
+      - build/DerivedData/Build/Products/Debug-iphoneos/*.app
+      - build/DerivedData/Build/Products/Debug-iphoneos/*.appex
+      - /tmp/xcodebuild_logs/*.log
